@@ -1,0 +1,20 @@
+# Environments & Secrets
+.env
+.venv/
+venv/
+__pycache__/
+law_env/
+*.py[cod]
+
+# Runtime Databases, Vector Indices & Local Settings
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/qdrant/
+data/settings.json
+data/uploads/
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/

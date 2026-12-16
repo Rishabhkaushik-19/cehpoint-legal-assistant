@@ -1,0 +1,26 @@
+[project]
+name = "cehpoint-legal-assistant"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "dotenv>=0.9.9",
+    "fastapi>=0.168.0",
+    "fastembed>=0.10.0",
+    "openai>=3.68.0",
+    "pydantic>=2.14.4",
+    "pypdf>=7.3.1",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
+    "qdrant-client>=1.20.1",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
+    "uvicorn[standard]>=0.56.0",
+]
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

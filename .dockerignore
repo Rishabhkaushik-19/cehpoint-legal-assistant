@@ -1,0 +1,16 @@
+.git/
+.github/
+.gitignore
+.venv/
+venv/
+law_env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+data/
+run_*.py
+project_specs.md
+.DS_Store
+.vscode/
+.idea/

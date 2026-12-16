@@ -1,0 +1,40 @@
+services:
+  legal-workstation:
+    build: .
+    container_name: cehpoint-legal-workstation
+    ports:
+      - "8000:8000"
+    environment:
+      APP_USERNAME: ${APP_USERNAME:-${ADMIN_USERNAME:-admin}}
+      APP_PASSWORD: ${APP_PASSWORD:-${ADMIN_PASSWORD:-cehpoint123}}
+      SESSION_SECRET: ${SESSION_SECRET:-cehpoint-legal-secret-key-2026}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-ollama}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-qwen3:4b}
+      LLM_REASONING: ${LLM_REASONING:-low}
+    volumes:
+      - ./data:/app/data
+      - ./corpus:/app/corpus:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: cehpoint-ollama
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_data:

@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cehpoint Legal Research Workstation</title>
+  <style>
+    :root {
+      --bg-canvas: #090d16;
+      --bg-panel: #0f1623;
+      --bg-surface: #161f30;
+      --bg-surface-hover: #1c283d;
+      --bg-input: #0b111c;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.32);
+
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.34);
+
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.12);
+      --sky-border: rgba(56, 189, 248, 0.32);
+
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.32);
+
+      --accent: #38bdf8;
+      --accent-solid: #0284c7;
+      --accent-solid-hover: #0369a1;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.35); }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    .workstation {
+      display: grid;
+      grid-template-columns: 290px 1fr 400px;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+      z-index: 20;
+    }
+
+    .brand-bar {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(16, 185, 129, 0.2));
+      border: 1px solid var(--sky-border);
+      display: grid; place-items: center; color: var(--sky); flex-shrink: 0;
+    }
+    .brand-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .sidebar-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 18px; }
+    .sidebar-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 2px; }
+    .sidebar-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+
+    .btn-xs {
+      padding: 4px 8px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 600;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--sky);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-xs:hover { background: var(--bg-surface-hover); border-color: var(--sky-border); }
+
+    .matter-list { display: flex; flex-direction: column; gap: 4px; }
+    .matter-item {
+      width: 100%; text-align: left; padding: 9px 10px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; background: transparent;
+      transition: background 0.15s, border-color 0.15s; display: flex; flex-direction: column; gap: 2px;
+    }
+    .matter-item:hover { background: var(--bg-surface); }
+    .matter-item.active { background: var(--sky-bg); border-color: var(--sky-border); }
+    .matter-title { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .matter-meta { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+    .library-search-wrap { position: relative; margin-bottom: 10px; }
+    .library-search-input {
+      width: 100%; padding: 8px 30px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle); background: var(--bg-input);
+      color: var(--text-primary); font-size: 12.5px; outline: none; transition: border-color 0.15s;
+    }
+    .library-search-input:focus { border-color: var(--sky-border); }
+    .library-search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .library-search-clear { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; line-height: 1; padding: 2px 4px; }
+    .library-search-clear:hover { color: var(--text-primary); }
+
+    .search-results-list { display: flex; flex-direction: column; gap: 6px; }
+    .search-result-card { text-align: left; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-surface); border: 1px solid var(--border-subtle); transition: border-color 0.15s, background 0.15s; }
+    .search-result-card:hover { border-color: var(--sky-border); background: var(--bg-surface-hover); }
+
+    .doc-tree { display: flex; flex-direction: column; gap: 6px; }
+    .doc-node { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: rgba(22, 31, 48, 0.5); overflow: hidden; }
+    .doc-header { width: 100%; text-align: left; padding: 9px 10px; display: flex; align-items: flex-start; gap: 8px; transition: background 0.15s; }
+    .doc-header:hover { background: var(--bg-surface); }
+    .doc-chevron { color: var(--text-muted); transition: transform 0.18s ease; margin-top: 2px; flex-shrink: 0; }
+    .doc-node.expanded .doc-chevron { transform: rotate(90deg); color: var(--sky); }
+    .doc-info { min-width: 0; flex: 1; }
+    .doc-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); line-height: 1.35; }
+    .doc-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+    .doc-sections { border-top: 1px solid var(--border-subtle); background: var(--bg-input); max-height: 300px; overflow-y: auto; padding: 6px; }
+    .chapter-group { margin-bottom: 8px; }
+    .chapter-group:last-child { margin-bottom: 0; }
+    .chapter-header { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--amber); padding: 4px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); margin-bottom: 3px; }
+    .section-tree-btn { width: 100%; text-align: left; padding: 5px 7px; border-radius: 4px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: baseline; gap: 6px; transition: background 0.12s, color 0.12s; }
+    .section-tree-btn:hover { background: var(--bg-surface); color: var(--text-primary); }
+    .section-tree-btn.active { background: var(--sky-bg); color: var(--sky); }
+    .section-num-tag { font-family: var(--font-mono); font-size: 11px; color: var(--sky); flex-shrink: 0; }
+    .section-heading-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .sidebar-footer { border-top: 1px solid var(--border-subtle); padding: 10px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-panel); flex-shrink: 0; }
+    .action-btn { padding: 7px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-secondary); font-size: 11.5px; font-weight: 600; text-align: center; transition: all 0.15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .action-btn:hover { background: var(--bg-surface-hover); color: var(--text-primary); border-color: var(--border-strong); }
+    .action-btn.primary { color: var(--sky); border-color: var(--sky-border); background: var(--sky-bg); }
+    .action-btn.primary:hover { background: rgba(56, 189, 248, 0.2); }
+
+    .workspace { display: flex; flex-direction: column; height: 100vh; min-width: 0; background: var(--bg-canvas); position: relative; }
+    .topbar { height: 58px; padding: 0 18px; border-bottom: 1px solid var(--border-subtle); background: rgba(15, 22, 35, 0.85); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mobile-toggle { display: none; padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-secondary); }
+    .active-matter-title { font-size: 15px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .client-ref-badge { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-secondary); flex-shrink: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .act-filter-select { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12.5px; color: var(--text-primary); max-width: 210px; outline: none; }
+    .act-filter-select:focus { border-color: var(--sky-border); }
+    .btn-secondary { padding: 6px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-primary); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s, border-color 0.15s; }
+    .btn-secondary:hover { background: var(--bg-surface-hover); border-color: var(--border-strong); }
+    .user-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-secondary); }
+
+    .chat-stream { flex: 1; overflow-y: auto; padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 20px; }
+    .empty-state { margin: auto; max-width: 620px; text-align: center; padding: 28px 20px; }
+    .empty-icon { width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 12px; background: var(--sky-bg); border: 1px solid var(--sky-border); display: grid; place-items: center; color: var(--sky); }
+    .empty-state h2 { margin: 0 0 8px; font-size: 19px; font-weight: 700; color: var(--text-primary); }
+    .empty-state p { margin: 0 0 20px; color: var(--text-secondary); font-size: 13.5px; }
+    .starter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+    .starter-card { padding: 11px 13px; border-radius: var(--radius-md); background: var(--bg-panel); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 12.5px; line-height: 1.45; transition: all 0.15s; }
+    .starter-card:hover { background: var(--bg-surface); border-color: var(--sky-border); color: var(--text-primary); }
+
+    .msg-turn { display: flex; flex-direction: column; gap: 12px; max-width: 860px; width: 100%; margin: 0 auto; }
+    .user-bubble { align-self: flex-end; max-width: 82%; padding: 11px 15px; border-radius: var(--radius-md) var(--radius-md) 4px var(--radius-md); background: #17253b; border: 1px solid rgba(56, 189, 248, 0.25); color: var(--text-primary); font-size: 14px; white-space: pre-wrap; }
+    .assistant-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-family: var(--font-mono); }
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-sky { background: var(--sky-bg); color: var(--sky); border: 1px solid var(--sky-border); }
+    .badge-rose { background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    .partial-banner { padding: 10px 13px; border-radius: var(--radius-sm); background: var(--amber-bg); border: 1px solid var(--amber-border); color: #fcd34d; font-size: 12.5px; display: flex; align-items: flex-start; gap: 8px; }
+    .refusal-card { padding: 14px 16px; border-radius: var(--radius-md); background: rgba(245, 158, 11, 0.08); border: 1px solid var(--amber-border); display: flex; flex-direction: column; gap: 10px; }
+    .refusal-title { font-size: 13.5px; font-weight: 700; color: var(--amber); display: flex; align-items: center; gap: 8px; }
+    .refusal-body { font-size: 13.5px; color: var(--text-secondary); }
+
+    .claims-list { display: flex; flex-direction: column; gap: 12px; }
+    .claim-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-left: 3px solid var(--emerald); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+    .claim-text { font-size: 13.5px; color: var(--text-primary); line-height: 1.55; }
+    .claim-quote { margin: 0; padding: 9px 12px; border-left: 2px solid var(--sky-border); background: rgba(9, 13, 22, 0.65); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-family: var(--font-serif); font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+
+    .citation-pills-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .citation-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--sky-bg); border: 1px solid var(--sky-border); color: var(--sky); font-size: 12px; font-weight: 600; transition: background 0.15s, transform 0.1s; }
+    .citation-pill:hover { background: rgba(56, 189, 248, 0.22); transform: translateY(-1px); }
+    .citation-pill-code { font-family: var(--font-mono); font-size: 11px; }
+
+    .markdown-body { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; }
+    .markdown-body p { margin: 0 0 8px; }
+    .markdown-body p:last-child { margin-bottom: 0; }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3 { color: var(--text-primary); margin: 10px 0 6px; font-size: 14.5px; }
+    .markdown-body ul, .markdown-body ol { margin: 6px 0; padding-left: 20px; }
+    .markdown-body li { margin-bottom: 4px; }
+    .markdown-body blockquote { margin: 8px 0; padding: 6px 12px; border-left: 2px solid var(--border-strong); color: var(--text-primary); background: rgba(255, 255, 255, 0.02); }
+    .markdown-body code { font-family: var(--font-mono); font-size: 12px; background: rgba(255, 255, 255, 0.06); padding: 1px 5px; border-radius: 4px; }
+
+    .meta-footer { border-top: 1px solid var(--border-subtle); padding-top: 9px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+    .composer-wrap { padding: 12px 24px 18px; border-top: 1px solid var(--border-subtle); background: var(--bg-canvas); flex-shrink: 0; }
+    .composer-box { max-width: 860px; margin: 0 auto; background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 10px 12px; display: flex; align-items: flex-end; gap: 10px; transition: border-color 0.15s; }
+    .composer-box:focus-within { border-color: var(--sky-border); }
+    .composer-input { flex: 1; background: transparent; border: none; outline: none; resize: none; min-height: 24px; max-height: 150px; color: var(--text-primary); font-size: 14px; line-height: 1.5; }
+    .composer-input::placeholder { color: var(--text-muted); }
+
+    .btn-primary { padding: 8px 15px; border-radius: var(--radius-sm); background: var(--accent-solid); color: #ffffff; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s, opacity 0.15s; flex-shrink: 0; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-solid-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .inspector { background: var(--bg-panel); border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; height: 100vh; min-width: 0; z-index: 20; }
+    .inspector-header { height: 58px; padding: 0 16px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .inspector-title { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
+    .inspector-scroll { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 18px; }
+
+    .pinned-panel { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; }
+    .pinned-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .pin-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: var(--radius-sm); background: var(--bg-input); border: 1px solid var(--border-subtle); }
+    .pin-inspect-btn { text-align: left; flex: 1; min-width: 0; }
+    .pin-inspect-btn:hover .pin-sec { color: var(--sky); }
+    .pin-sec { font-size: 12px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-act { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .unpin-btn { padding: 3px 7px; border-radius: 4px; font-size: 11px; color: var(--text-muted); border: 1px solid transparent; }
+    .unpin-btn:hover { color: var(--rose); background: var(--rose-bg); border-color: var(--rose-border); }
+
+    .section-viewer { display: flex; flex-direction: column; gap: 12px; }
+    .section-viewer-empty { padding: 28px 16px; text-align: center; border: 1px dashed var(--border-subtle); border-radius: var(--radius-md); color: var(--text-muted); font-size: 13px; }
+    .section-meta-box { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 13px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .section-act-label { font-size: 11px; font-weight: 700; color: var(--sky); text-transform: uppercase; letter-spacing: 0.05em; }
+    .section-chapter-label { font-size: 11.5px; color: var(--text-muted); }
+    .section-heading-main { font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.4; }
+    .section-body-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px 15px; font-family: var(--font-serif); font-size: 13.5px; line-height: 1.72; color: #e2e8f0; white-space: pre-wrap; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
+    .modal-card { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 520px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; animation: modalIn 0.16s ease-out; }
+    .modal-card.wide { max-width: 920px; }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 0; }
+    .modal-close { width: 28px; height: 28px; border-radius: 6px; color: var(--text-muted); font-size: 18px; display: grid; place-items: center; }
+    .modal-close:hover { background: var(--bg-surface); color: var(--text-primary); }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: flex-end; gap: 10px; background: rgba(11, 17, 28, 0.5); }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .form-control { width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-primary); outline: none; transition: border-color 0.15s; }
+    .form-control:focus { border-color: var(--sky-border); }
+    .form-hint { font-size: 11.5px; color: var(--text-muted); }
+    .alert-error { padding: 9px 12px; border-radius: var(--radius-sm); background: var(--rose-bg); border: 1px solid var(--rose-border); color: #fda4af; font-size: 12.5px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .kpi-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 11px 13px; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 700; font-family: var(--font-mono); color: var(--text-primary); }
+
+    .table-wrap { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: auto; max-height: 360px; background: var(--bg-input); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { position: sticky; top: 0; background: var(--bg-surface); color: var(--text-secondary); font-weight: 700; text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; z-index: 1; }
+    td { padding: 8px 11px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); color: var(--text-secondary); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); }
+
+    .spinner { width: 15px; height: 15px; border: 2px solid rgba(255, 255, 255, 0.25); border-top-color: currentColor; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12.5px; box-shadow: var(--shadow-lg); pointer-events: auto; }
+    .toast.success { border-left: 3px solid var(--emerald); }
+    .toast.error { border-left: 3px solid var(--rose); }
+
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 15; }
+    .drawer-backdrop.open { display: block; }
+
+    @media (max-width: 1024px) {
+      .workstation { grid-template-columns: 1fr; }
+      .mobile-toggle { display: inline-flex; align-items: center; gap: 5px; }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 290px; transform: translateX(-100%); transition: transform 0.22s ease; box-shadow: var(--shadow-lg); }
+      .sidebar.open { transform: translateX(0); }
+      .inspector { position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 92vw); transform: translateX(100%); transition: transform 0.22s ease; box-shadow: var(--shadow-lg); }
+      .inspector.open { transform: translateX(0); }
+      .starter-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="workstation" id="workstation">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="leftSidebar">
+      <div class="brand-bar">
+        <div class="brand-identity">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3v18M3 7l9-4 9 4M5 7l-2 7h4l-2-7zm14 0l-2 7h4l-2-7zM8 21h8"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Cehpoint Legal</div>
+            <div class="brand-sub" id="healthIndicator">Statutory RAG</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <section>
+          <div class="sidebar-section-header">
+            <span class="sidebar-label">Research Matters</span>
+            <button class="btn-xs" id="btnNewMatter" type="button">+ New Matter</button>
+          </div>
+          <div class="matter-list" id="matterList">
+            <button class="matter-item active" data-thread-id="" type="button">
+              <div class="matter-title">General Statutory Research</div>
+              <div class="matter-meta"><span>Unthreaded</span></div>
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <div class="sidebar-section-header">
+            <span class="sidebar-label">Statute Library</span>
+            <span class="brand-sub" id="docCountBadge">0 Acts</span>
+          </div>
+          <div class="library-search-wrap">
+            <svg class="library-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input type="text" id="librarySearchInput" class="library-search-input" placeholder="Search sections or keywords..." autocomplete="off">
+            <button type="button" id="librarySearchClear" class="library-search-clear hidden" title="Clear search">×</button>
+          </div>
+
+          <div id="searchResultsContainer" class="search-results-list hidden"></div>
+          <div id="documentTreeContainer" class="doc-tree"></div>
+        </section>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="action-btn primary" id="btnOpenUpload">+ Upload Bare Act</button>
+        <button type="button" class="action-btn" id="btnOpenEval">40-Q Benchmark Eval</button>
+        <button type="button" class="action-btn" id="btnOpenAnalytics">Usage &amp; Latency Logs</button>
+        <button type="button" class="action-btn" id="btnOpenSettings">LLM Endpoint Settings</button>
+      </div>
+    </aside>
+
+    <!-- Center Research Workspace -->
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-toggle" id="btnToggleLeft" aria-label="Open Library">Library</button>
+          <div class="active-matter-title" id="activeMatterTitle">General Statutory Research</div>
+          <span class="client-ref-badge hidden" id="activeClientRef"></span>
+        </div>
+        <div class="topbar-right">
+          <select id="actFilterSelect" class="act-filter-select" aria-label="Filter by Statute">
+            <option value="">All Statutes</option>
+          </select>
+          <button type="button" class="btn-secondary hidden" id="btnExportNote">Export Printable Note</button>
+          <span class="user-chip hidden" id="userChip">
+            <span id="currentUsername">admin</span>
+            <button type="button" id="btnLogout" style="color: var(--rose); font-weight: 600;">Logout</button>
+          </span>
+          <button type="button" class="mobile-toggle" id="btnToggleRight" aria-label="Open Inspector">Inspector</button>
+        </div>
+      </header>
+
+      <div class="chat-stream" id="chatStream">
+        <div class="empty-state" id="chatEmptyState">
+          <div class="empty-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+          </div>
+          <h2>Grounded Statutory Research</h2>
+          <p>Ask legal questions anchored strictly to verbatim provisions in your indexed bare Acts. Every claim is verified with inline statutory excerpts and section citations.</p>
+          <div class="starter-grid">
+            <button type="button" class="starter-card" data-prompt="Under Section 43A of the IT Act, when is a body corporate liable to pay compensation for failure to protect sensitive personal data?">
+              Section 43A IT Act compensation for failure to protect sensitive personal data
+            </button>
+            <button type="button" class="starter-card" data-prompt="What are the general obligations of a Data Fiduciary under Section 8 of the DPDP Act, 2023, including reporting a personal data breach?">
+              Data Fiduciary obligations and breach reporting under Section 8 DPDP Act
+            </button>
+            <button type="button" class="starter-card" data-prompt="Within how many hours must cyber security incidents be reported to CERT-In under the CERT-In Directions, 2022?">
+              CERT-In cyber incident reporting timeline under 2022 Directions
+            </button>
+            <button type="button" class="starter-card" data-prompt="What is the punishment for cheating under Section 420 of the Indian Penal Code?">
+              Out-of-scope test: Section 420 IPC (verifies strict refusal gate)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer-box" id="chatForm">
+          <textarea id="chatInput" class="composer-input" rows="1" placeholder="Ask a statutory question (Shift+Enter for new line)..." required></textarea>
+          <button type="submit" class="btn-primary" id="btnSendQuery">
+            <span>Research</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Right Statutory Inspector -->
+    <aside class="inspector" id="rightInspector">
+      <div class="inspector-header">
+        <span class="inspector-title">Statutory Inspector</span>
+        <button type="button" class="btn-xs hidden" id="btnPinSection">+ Pin Section to Matter</button>
+      </div>
+      <div class="inspector-scroll">
+        <section class="pinned-panel hidden" id="pinnedPanel">
+          <div class="sidebar-section-header" style="margin-bottom: 0;">
+            <span class="sidebar-label">Pinned Sections</span>
+            <span class="brand-sub" id="pinCountBadge">0</span>
+          </div>
+          <div class="pinned-list" id="pinnedList"></div>
+        </section>
+
+        <section class="section-viewer" id="sectionViewer">
+          <div class="section-viewer-empty">
+            Select any section from the Statute Library, a search result, or a citation pill to inspect its full statutory text.
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  </div>
+
+  <!-- Auth Gate Overlay -->
+  <div class="overlay hidden" id="authOverlay">
+    <form class="modal-card" id="loginForm" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Sign In to Legal Workstation</h3>
+      </div>
+      <div class="modal-body">
+        <div class="alert-error hidden" id="loginError"></div>
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" class="form-control" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn-primary" id="btnLoginSubmit" style="width: 100%; justify-content: center;">
+          Sign In
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- New Matter Modal -->
+  <div class="overlay hidden" id="newMatterModal">
+    <form class="modal-card" id="newMatterForm">
+      <div class="modal-header">
+        <h3 class="modal-title">Create Research Matter</h3>
+        <button type="button" class="modal-close" data-close-modal="newMatterModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-error hidden" id="newMatterError"></div>
+        <div class="form-group">
+          <label class="form-label" for="matterTitleInput">Matter Title *</label>
+          <input type="text" id="matterTitleInput" class="form-control" placeholder="e.g., DPDP Breach & CERT-In Compliance Audit" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="clientRefInput">Client Reference (optional)</label>
+          <input type="text" id="clientRefInput" class="form-control" placeholder="e.g., MAT-2026-042">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="newMatterModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="btnCreateMatterSubmit">Create Matter</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Upload Bare Act Modal -->
+  <div class="overlay hidden" id="uploadModal">
+    <form class="modal-card" id="uploadForm">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Bare Act</h3>
+        <button type="button" class="modal-close" data-close-modal="uploadModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-error hidden" id="uploadError"></div>
+        <div class="form-group">
+          <label class="form-label" for="uploadFileInput">Statute Document (.pdf, .html, .htm) *</label>
+          <input type="file" id="uploadFileInput" class="form-control" accept=".pdf,.html,.htm" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="uploadTitleInput">Act Title (optional)</label>
+          <input type="text" id="uploadTitleInput" class="form-control" placeholder="e.g., Digital Personal Data Protection Rules, 2025">
+          <span class="form-hint">If omitted, the title is inferred from the filename or document metadata.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="uploadModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="btnUploadSubmit">Upload &amp; Index</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- LLM Endpoint Settings Modal -->
+  <div class="overlay hidden" id="settingsModal">
+    <form class="modal-card" id="settingsForm">
+      <div class="modal-header">
+        <h3 class="modal-title">LLM Endpoint Settings</h3>
+        <button type="button" class="modal-close" data-close-modal="settingsModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-error hidden" id="settingsError"></div>
+        <div class="form-group">
+          <label class="form-label" for="settingsBaseUrl">Base URL</label>
+          <input type="url" id="settingsBaseUrl" class="form-control" placeholder="https://api.groq.com/openai/v1" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="settingsApiKey">API Key</label>
+          <input type="password" id="settingsApiKey" class="form-control" placeholder="Enter new API key or leave blank to keep existing">
+          <span class="form-hint" id="settingsKeyHint"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="settingsModel">Model</label>
+          <input type="text" id="settingsModel" class="form-control" placeholder="llama-3.3-70b-versatile" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="settingsTemp">Temperature</label>
+          <input type="number" id="settingsTemp" class="form-control" step="0.05" min="0" max="2" value="0.0" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="settingsModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="btnSaveSettings">Save Settings</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Usage & Latency Logs Modal -->
+  <div class="overlay hidden" id="analyticsModal">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 class="modal-title">Usage &amp; Latency Logs</h3>
+        <button type="button" class="modal-close" data-close-modal="analyticsModal">×</button>
+      </div>
+      <div class="modal-body" id="analyticsBody">
+        <div class="kpi-grid" id="analyticsKpis"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Question</th>
+                <th>Status</th>
+                <th>Cited</th>
+                <th>Latency</th>
+                <th>Model</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="btnRefreshAnalytics">Refresh</button>
+        <button type="button" class="btn-primary" data-close-modal="analyticsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 40-Question Evaluation Benchmark Modal -->
+  <div class="overlay hidden" id="evalModal">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 class="modal-title">40-Question Evaluation Benchmark</h3>
+        <button type="button" class="modal-close" data-close-modal="evalModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+          <span class="form-hint" id="evalStatusText">Load the latest evaluation report or run a new benchmark suite.</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-secondary" id="btnEvalQuick">Quick Run (10 Q)</button>
+            <button type="button" class="btn-primary" id="btnEvalFull">Run Full 40-Q Suite</button>
+          </div>
+        </div>
+        <div class="alert-error hidden" id="evalError"></div>
+        <div class="kpi-grid" id="evalKpis"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Category</th>
+                <th>Question</th>
+                <th>Expected</th>
+                <th>Cited</th>
+                <th>Status</th>
+                <th>Pass</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="evalTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="evalModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const state = {
+        authenticated: false,
+        username: null,
+        threads: [],
+        activeThreadId: null,
+        activeThreadDetail: null,
+        documents: [],
+        sectionsCache: new Map(),
+        expandedDocs: new Set(),
+        activeSection: null,
+        localMessages: [],
+        isChatting: false,
+        searchTimer: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+
+      function formatPercent(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+        const num = Number(val);
+        const pct = num <= 1 ? num * 100 : num;
+        return `${pct.toFixed(1)}%`;
+      }
+
+      function renderMarkdown(md) {
+        if (!md) return "";
+        const escaped = escapeHtml(md);
+        const lines = escaped.split(/\r?\n/);
+        const out = [];
+        let inList = false;
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) {
+            if (inList) { out.push("</ul>"); inList = false; }
+            continue;
+          }
+          if (line.startsWith("### ")) {
+            if (inList) { out.push("</ul>"); inList = false; }
+            out.push(`<h3>${inlineFormat(line.slice(4))}</h3>`);
+          } else if (line.startsWith("## ")) {
+            if (inList) { out.push("</ul>"); inList = false; }
+            out.push(`<h2>${inlineFormat(line.slice(3))}</h2>`);
+          } else if (line.startsWith("# ")) {
+            if (inList) { out.push("</ul>"); inList = false; }
+            out.push(`<h1>${inlineFormat(line.slice(2))}</h1>`);
+          } else if (line.startsWith("&gt; ")) {
+            if (inList) { out.push("</ul>"); inList = false; }
+            out.push(`<blockquote>${inlineFormat(line.slice(5))}</blockquote>`);
+          } else if (/^[-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
+            if (!inList) { out.push("<ul>"); inList = true; }
+            out.push(`<li>${inlineFormat(line.replace(/^(?:[-*]|\d+\.)\s+/, ""))}</li>`);
+          } else {
+            if (inList) { out.push("</ul>"); inList = false; }
+            out.push(`<p>${inlineFormat(line)}</p>`);
+          }
+        }
+        if (inList) out.push("</ul>");
+        return out.join("");
+      }
+
+      function inlineFormat(text) {
+        return text
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      }
+
+      function showToast(message, type = "success") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        $("toastContainer").appendChild(toast);
+        setTimeout(() => toast.remove(), 3400);
+      }
+
+      async function apiFetch(url, options = {}) {
+        const config = { credentials: "same-origin", ...options };
+        if (config.body && !(config.body instanceof FormData) && !config.headers?.["Content-Type"]) {
+          config.headers = { "Content-Type": "application/json", ...(config.headers || {}) };
+        }
+        const res = await fetch(url, config);
+        if (res.status === 401 && url !== "/api/login" && url !== "/api/me") {
+          showAuthGate();
+          throw new Error("Authentication required");
+        }
+        const contentType = res.headers.get("content-type") || "";
+        const data = contentType.includes("application/json") ? await res.json() : await res.text();
+        if (!res.ok) {
+          const detail = typeof data === "object" && data?.detail ? data.detail : `Request failed (${res.status})`;
+          throw new Error(detail);
+        }
+        return data;
+      }
+
+      function openModal(id) { $(id).classList.remove("hidden"); }
+      function closeModal(id) { $(id).classList.add("hidden"); }
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+      });
+
+      document.querySelectorAll(".overlay").forEach((overlay) => {
+        if (overlay.id === "authOverlay") return;
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) overlay.classList.add("hidden");
+        });
+      });
+
+      function closeDrawers() {
+        $("leftSidebar").classList.remove("open");
+        $("rightInspector").classList.remove("open");
+        $("drawerBackdrop").classList.remove("open");
+      }
+
+      $("btnToggleLeft").addEventListener("click", () => {
+        $("leftSidebar").classList.add("open");
+        $("drawerBackdrop").classList.add("open");
+      });
+
+      $("btnToggleRight").addEventListener("click", () => {
+        $("rightInspector").classList.add("open");
+        $("drawerBackdrop").classList.add("open");
+      });
+
+      $("drawerBackdrop").addEventListener("click", closeDrawers);
+
+      function showAuthGate() {
+        state.authenticated = false;
+        $("authOverlay").classList.remove("hidden");
+        $("userChip").classList.add("hidden");
+        setTimeout(() => $("loginUsername").focus(), 50);
+      }
+
+      function hideAuthGate(username) {
+        state.authenticated = true;
+        state.username = username;
+        $("authOverlay").classList.add("hidden");
+        $("currentUsername").textContent = username || "user";
+        $("userChip").classList.remove("hidden");
+      }
+
+      async function checkSession() {
+        try {
+          const me = await apiFetch("/api/me");
+          if (me && me.authenticated) {
+            hideAuthGate(me.username);
+            await bootstrapWorkspace();
+          } else {
+            showAuthGate();
+          }
+        } catch {
+          showAuthGate();
+        }
+      }
+
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = $("loginError");
+        errEl.classList.add("hidden");
+        const btn = $("btnLoginSubmit");
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner"></span> Signing In...`;
+        try {
+          const res = await apiFetch("/api/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: $("loginUsername").value.trim(),
+              password: $("loginPassword").value,
+            }),
+          });
+          hideAuthGate(res.username);
+          await bootstrapWorkspace();
+          showToast("Signed in to workstation");
+        } catch (err) {
+          errEl.textContent = err.message || "Invalid username or password";
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign In";
+        }
+      });
+
+      $("btnLogout").addEventListener("click", async () => {
+        try { await apiFetch("/api/logout", { method: "POST" }); } finally { window.location.reload(); }
+      });
+
+      async function bootstrapWorkspace() {
+        await Promise.all([loadHealth(), loadThreads(), loadDocuments()]);
+      }
+
+      async function loadHealth() {
+        try {
+          const health = await apiFetch("/api/health");
+          $("healthIndicator").textContent = `${health.documents_indexed} Acts · ${health.sections_indexed} Secs`;
+        } catch {}
+      }
+
+      async function loadThreads() {
+        try {
+          state.threads = await apiFetch("/api/threads");
+          renderMatterList();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      }
+
+      function renderMatterList() {
+        const container = $("matterList");
+        const generalActive = state.activeThreadId === null ? "active" : "";
+        let html = `
+          <button class="matter-item ${generalActive}" data-thread-id="" type="button">
+            <div class="matter-title">General Statutory Research</div>
+            <div class="matter-meta"><span>Unthreaded workspace</span></div>
+          </button>
+        `;
+        for (const t of state.threads) {
+          const active = state.activeThreadId === t.id ? "active" : "";
+          html += `
+            <button class="matter-item ${active}" data-thread-id="${t.id}" type="button">
+              <div class="matter-title">${escapeHtml(t.matter_title)}</div>
+              <div class="matter-meta">
+                <span>${escapeHtml(t.client_ref || "No Ref")}</span>
+                <span>${escapeHtml(formatDate(t.updated_at))}</span>
+              </div>
+            </button>
+          `;
+        }
+        container.innerHTML = html;
+
+        container.querySelectorAll(".matter-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const raw = btn.getAttribute("data-thread-id");
+            selectThread(raw ? Number(raw) : null);
+            closeDrawers();
+          });
+        });
+      }
+
+      async function selectThread(threadId) {
+        state.activeThreadId = threadId;
+        renderMatterList();
+
+        if (threadId === null) {
+          state.activeThreadDetail = null;
+          $("activeMatterTitle").textContent = "General Statutory Research";
+          $("activeClientRef").classList.add("hidden");
+          $("btnExportNote").classList.add("hidden");
+          $("pinnedPanel").classList.add("hidden");
+          updatePinButtonState();
+          renderChatHistory(state.localMessages);
+          return;
+        }
+
+        try {
+          const detail = await apiFetch(`/api/threads/${threadId}`);
+          state.activeThreadDetail = detail;
+          $("activeMatterTitle").textContent = detail.thread.matter_title;
+          if (detail.thread.client_ref) {
+            $("activeClientRef").textContent = detail.thread.client_ref;
+            $("activeClientRef").classList.remove("hidden");
+          } else {
+            $("activeClientRef").classList.add("hidden");
+          }
+          $("btnExportNote").classList.remove("hidden");
+          $("pinnedPanel").classList.remove("hidden");
+          renderPinnedSections(detail.pins || []);
+          updatePinButtonState();
+          renderChatHistory(detail.messages || []);
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      }
+
+      $("btnNewMatter").addEventListener("click", () => {
+        $("newMatterError").classList.add("hidden");
+        $("newMatterForm").reset();
+        openModal("newMatterModal");
+        setTimeout(() => $("matterTitleInput").focus(), 50);
+      });
+
+      $("newMatterForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = $("newMatterError");
+        errEl.classList.add("hidden");
+        const btn = $("btnCreateMatterSubmit");
+        btn.disabled = true;
+        try {
+          const created = await apiFetch("/api/threads", {
+            method: "POST",
+            body: JSON.stringify({
+              matter_title: $("matterTitleInput").value.trim(),
+              client_ref: $("clientRefInput").value.trim(),
+            }),
+          });
+          closeModal("newMatterModal");
+          await loadThreads();
+          await selectThread(created.id);
+          showToast("Research matter created");
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      async function loadDocuments() {
+        try {
+          state.documents = await apiFetch("/api/documents");
+          $("docCountBadge").textContent = `${state.documents.length} Acts`;
+          renderActFilterOptions();
+          renderDocumentTree();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      }
+
+      function renderActFilterOptions() {
+        const select = $("actFilterSelect");
+        const current = select.value;
+        let html = `<option value="">All Statutes</option>`;
+        for (const doc of state.documents) {
+          html += `<option value="${escapeHtml(doc.act_slug)}">${escapeHtml(doc.title)}</option>`;
+        }
+        select.innerHTML = html;
+        if (current) select.value = current;
+      }
+
+      function renderDocumentTree() {
+        const container = $("documentTreeContainer");
+        if (!state.documents.length) {
+          container.innerHTML = `<div class="form-hint" style="padding: 8px 4px;">No statutes indexed yet. Upload a Bare Act to begin.</div>`;
+          return;
+        }
+
+        container.innerHTML = state.documents
+          .map((doc) => {
+            const expanded = state.expandedDocs.has(doc.act_slug);
+            const sections = state.sectionsCache.get(doc.act_slug);
+            return `
+              <div class="doc-node ${expanded ? "expanded" : ""}" data-act-slug="${escapeHtml(doc.act_slug)}">
+                <button type="button" class="doc-header" data-toggle-doc="${escapeHtml(doc.act_slug)}">
+                  <svg class="doc-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="m9 18 6-6-6-6"/>
+                  </svg>
+                  <div class="doc-info">
+                    <div class="doc-title">${escapeHtml(doc.title)}</div>
+                    <div class="doc-sub">${escapeHtml(doc.section_count)} sections · ${escapeHtml(doc.source_type || "act")}</div>
+                  </div>
+                </button>
+                <div class="doc-sections ${expanded ? "" : "hidden"}">
+                  ${expanded ? renderSectionsByChapter(doc.act_slug, sections) : ""}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        container.querySelectorAll("[data-toggle-doc]").forEach((btn) => {
+          btn.addEventListener("click", () => toggleDocumentNode(btn.getAttribute("data-toggle-doc")));
+        });
+
+        container.querySelectorAll("[data-inspect-sec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const slug = btn.getAttribute("data-inspect-slug");
+            const num = btn.getAttribute("data-inspect-sec");
+            inspectSection(slug, num);
+            closeDrawers();
+          });
+        });
+      }
+
+      async function toggleDocumentNode(actSlug) {
+        if (state.expandedDocs.has(actSlug)) {
+          state.expandedDocs.delete(actSlug);
+          renderDocumentTree();
+          return;
+        }
+        state.expandedDocs.add(actSlug);
+        if (!state.sectionsCache.has(actSlug)) {
+          renderDocumentTree();
+          try {
+            const secs = await apiFetch(`/api/documents/${encodeURIComponent(actSlug)}/sections`);
+            state.sectionsCache.set(actSlug, secs);
+          } catch (err) {
+            showToast(err.message, "error");
+            state.expandedDocs.delete(actSlug);
+          }
+        }
+        renderDocumentTree();
+      }
+
+      function renderSectionsByChapter(actSlug, sections) {
+        if (!sections) return `<div class="form-hint" style="padding: 6px;">Loading sections...</div>`;
+        if (!sections.length) return `<div class="form-hint" style="padding: 6px;">No sections found.</div>`;
+
+        const groups = new Map();
+        for (const sec of sections) {
+          const chap = sec.chapter || "General Provisions";
+          if (!groups.has(chap)) groups.set(chap, []);
+          groups.get(chap).push(sec);
+        }
+
+        let html = "";
+        for (const [chapter, list] of groups.entries()) {
+          html += `<div class="chapter-group"><div class="chapter-header">${escapeHtml(chapter)}</div>`;
+          for (const sec of list) {
+            const isActive =
+              state.activeSection &&
+              state.activeSection.act_slug === actSlug &&
+              state.activeSection.section_num === sec.section_num;
+            html += `
+              <button
+                type="button"
+                class="section-tree-btn ${isActive ? "active" : ""}"
+                data-inspect-slug="${escapeHtml(actSlug)}"
+                data-inspect-sec="${escapeHtml(sec.section_num)}"
+              >
+                <span class="section-num-tag">S.${escapeHtml(sec.section_num)}</span>
+                <span class="section-heading-text">${escapeHtml(sec.heading || "")}</span>
+              </button>
+            `;
+          }
+          html += `</div>`;
+        }
+        return html;
+      }
+
+      $("librarySearchInput").addEventListener("input", (e) => {
+        const q = e.target.value.trim();
+        $("librarySearchClear").classList.toggle("hidden", !q);
+        clearTimeout(state.searchTimer);
+        if (!q) {
+          $("searchResultsContainer").classList.add("hidden");
+          $("documentTreeContainer").classList.remove("hidden");
+          return;
+        }
+        state.searchTimer = setTimeout(() => runLibrarySearch(q), 220);
+      });
+
+      $("librarySearchClear").addEventListener("click", () => {
+        $("librarySearchInput").value = "";
+        $("librarySearchClear").classList.add("hidden");
+        $("searchResultsContainer").classList.add("hidden");
+        $("documentTreeContainer").classList.remove("hidden");
+      });
+
+      async function runLibrarySearch(query) {
+        const container = $("searchResultsContainer");
+        $("documentTreeContainer").classList.add("hidden");
+        container.classList.remove("hidden");
+        container.innerHTML = `<div class="form-hint">Searching...</div>`;
+
+        try {
+          const results = await apiFetch(`/api/search?q=${encodeURIComponent(query)}&limit=10`);
+          if (!results.length) {
+            container.innerHTML = `<div class="form-hint">No matching sections found.</div>`;
+            return;
+          }
+          container.innerHTML = results
+            .map(
+              (item) => `
+              <button
+                type="button"
+                class="search-result-card"
+                data-search-slug="${escapeHtml(item.act_slug)}"
+                data-search-sec="${escapeHtml(item.section_num)}"
+              >
+                <div class="pin-sec">S.${escapeHtml(item.section_num)} — ${escapeHtml(item.heading || "")}</div>
+                <div class="pin-act">${escapeHtml(item.act_title || item.act_slug)}</div>
+              </button>
+            `
+            )
+            .join("");
+
+          container.querySelectorAll(".search-result-card").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              inspectSection(btn.getAttribute("data-search-slug"), btn.getAttribute("data-search-sec"));
+              closeDrawers();
+            });
+          });
+        } catch (err) {
+          container.innerHTML = `<div class="alert-error">${escapeHtml(err.message)}</div>`;
+        }
+      }
+
+      document.querySelectorAll(".starter-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("chatInput").value = btn.getAttribute("data-prompt");
+          $("chatForm").requestSubmit();
+        });
+      });
+
+      $("chatInput").addEventListener("input", () => {
+        const el = $("chatInput");
+        el.style.height = "auto";
+        el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+      });
+
+      $("chatInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          $("chatForm").requestSubmit();
+        }
+      });
+
+      $("chatForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.isChatting) return;
+        const question = $("chatInput").value.trim();
+        if (!question) return;
+
+        state.isChatting = true;
+        $("btnSendQuery").disabled = true;
+        $("chatInput").value = "";
+        $("chatInput").style.height = "auto";
+        $("chatEmptyState")?.classList.add("hidden");
+
+        const actFilter = $("actFilterSelect").value || null;
+        const threadId = state.activeThreadId;
+
+        const stream = $("chatStream");
+        const pendingEl = document.createElement("div");
+        pendingEl.className = "msg-turn";
+        pendingEl.innerHTML = `
+          <div class="user-bubble">${escapeHtml(question)}</div>
+          <div class="assistant-card">
+            <div style="display:flex; align-items:center; gap:9px; color: var(--text-secondary);">
+              <span class="spinner"></span>
+              <span>Retrieving statutory provisions &amp; verifying claims...</span>
+            </div>
+          </div>
+        `;
+        stream.appendChild(pendingEl);
+        stream.scrollTop = stream.scrollHeight;
+
+        try {
+          const res = await apiFetch("/api/chat", {
+            method: "POST",
+            body: JSON.stringify({ question, thread_id: threadId, act_slug_filter: actFilter }),
+          });
+
+          pendingEl.innerHTML = `
+            <div class="user-bubble">${escapeHtml(question)}</div>
+            ${renderChatResponseCard(res)}
+          `;
+          bindCitationClicks(pendingEl);
+
+          if (threadId !== null && state.activeThreadDetail) {
+            state.activeThreadDetail.messages.push({
+              id: Date.now(),
+              question,
+              answer_markdown: res.answer_markdown,
+              status: res.status,
+              citations_json: JSON.stringify(res.citations || []),
+              created_at: new Date().toISOString(),
+            });
+            loadThreads();
+          } else {
+            state.localMessages.push({ question, response: res });
+          }
+        } catch (err) {
+          pendingEl.innerHTML = `
+            <div class="user-bubble">${escapeHtml(question)}</div>
+            <div class="assistant-card">
+              <div class="alert-error">${escapeHtml(err.message)}</div>
+            </div>
+          `;
+        } finally {
+          state.isChatting = false;
+          $("btnSendQuery").disabled = false;
+          stream.scrollTop = stream.scrollHeight;
+        }
+      });
+
+      function renderChatHistory(items) {
+        const stream = $("chatStream");
+        if (!items || !items.length) {
+          stream.innerHTML = "";
+          stream.appendChild(createEmptyStateNode());
+          return;
+        }
+
+        stream.innerHTML = items
+          .map((item) => {
+            if (item.response) {
+              return `
+                <div class="msg-turn">
+                  <div class="user-bubble">${escapeHtml(item.question)}</div>
+                  ${renderChatResponseCard(item.response)}
+                </div>
+              `;
+            }
+            let citations = [];
+            try { citations = JSON.parse(item.citations_json || "[]"); } catch { citations = []; }
+            return `
+              <div class="msg-turn">
+                <div class="user-bubble">${escapeHtml(item.question)}</div>
+                ${renderSavedMessageCard(item, citations)}
+              </div>
+            `;
+          })
+          .join("");
+
+        bindCitationClicks(stream);
+        stream.scrollTop = stream.scrollHeight;
+      }
+
+      function createEmptyStateNode() {
+        const div = document.createElement("div");
+        div.className = "empty-state";
+        div.id = "chatEmptyState";
+        div.innerHTML = `
+          <div class="empty-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+          </div>
+          <h2>Grounded Statutory Research</h2>
+          <p>Ask legal questions anchored strictly to verbatim provisions in your indexed bare Acts. Every claim is verified with inline statutory excerpts and section citations.</p>
+          <div class="starter-grid">
+            <button type="button" class="starter-card" data-prompt="Under Section 43A of the IT Act, when is a body corporate liable to pay compensation for failure to protect sensitive personal data?">
+              Section 43A IT Act compensation for failure to protect sensitive personal data
+            </button>
+            <button type="button" class="starter-card" data-prompt="What are the general obligations of a Data Fiduciary under Section 8 of the DPDP Act, 2023, including reporting a personal data breach?">
+              Data Fiduciary obligations and breach reporting under Section 8 DPDP Act
+            </button>
+            <button type="button" class="starter-card" data-prompt="Within how many hours must cyber security incidents be reported to CERT-In under the CERT-In Directions, 2022?">
+              CERT-In cyber incident reporting timeline under 2022 Directions
+            </button>
+            <button type="button" class="starter-card" data-prompt="What is the punishment for cheating under Section 420 of the Indian Penal Code?">
+              Out-of-scope test: Section 420 IPC (verifies strict refusal gate)
+            </button>
+          </div>
+        `;
+        div.querySelectorAll(".starter-card").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            $("chatInput").value = btn.getAttribute("data-prompt");
+            $("chatForm").requestSubmit();
+          });
+        });
+        return div;
+      }
+
+      function statusBadgeHtml(status) {
+        if (status === "answered") return `<span class="badge badge-emerald">Answered</span>`;
+        if (status === "partial") return `<span class="badge badge-amber">Partial</span>`;
+        if (status === "not_found") return `<span class="badge badge-amber">Not Found</span>`;
+        return `<span class="badge badge-rose">${escapeHtml(status || "Error")}</span>`;
+      }
+
+      function renderCitationPill(actSlug, sectionNum, heading, actTitle) {
+        const label = heading ? `S.${sectionNum} — ${heading}` : `S.${sectionNum}`;
+        return `
+          <button
+            type="button"
+            class="citation-pill"
+            data-cite-slug="${escapeHtml(actSlug)}"
+            data-cite-sec="${escapeHtml(sectionNum)}"
+            title="${escapeHtml(actTitle || actSlug)}"
+          >
+            <span class="citation-pill-code">${escapeHtml(actSlug)}</span>
+            <span>${escapeHtml(label)}</span>
+          </button>
+        `;
+      }
+
+      function renderChatResponseCard(res) {
+        const citations = res.citations || [];
+        const citationMap = new Map();
+        for (const c of citations) {
+          citationMap.set(`${c.act_slug}:${c.section_num}`, c);
+        }
+
+        if (res.status === "not_found") {
+          const closest = res.closest_sections || [];
+          return `
+            <div class="assistant-card">
+              <div class="status-row">${statusBadgeHtml("not_found")}</div>
+              <div class="refusal-card">
+                <div class="refusal-title">Insufficient Verbatim Support in Indexed Bare Acts</div>
+                <div class="refusal-body">
+                  ${res.answer_markdown ? renderMarkdown(res.answer_markdown) : "This query lacks verbatim statutory support in the currently indexed bare Acts."}
+                </div>
+                ${
+                  closest.length
+                    ? `<div style="margin-top:4px;">
+                         <div class="sidebar-label" style="margin-bottom:6px;">Closest Statutory Provisions</div>
+                         <div class="citation-pills-row">
+                           ${closest.map((c) => renderCitationPill(c.act_slug, c.section_num, c.heading, c.act_title)).join("")}
+                         </div>
+                       </div>`
+                    : ""
+                }
+              </div>
+              <div class="meta-footer">
+                <span>status: ${escapeHtml(res.status)}</span>
+                <span>latency: ${escapeHtml(res.latency_ms ?? 0)} ms</span>
+                <span>model: ${escapeHtml(res.model_used || "—")}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        const isPartial = res.partial === true || res.status === "partial";
+        const claims = res.claims || [];
+
+        const claimsHtml = claims.length
+          ? `<div class="claims-list">
+              ${claims
+                .map((claim) => {
+                  const secRef = claim.section || "";
+                  const colonIdx = secRef.indexOf(":");
+                  const slug = colonIdx !== -1 ? secRef.slice(0, colonIdx) : "";
+                  const secNum = colonIdx !== -1 ? secRef.slice(colonIdx + 1) : secRef;
+                  const matched = citationMap.get(secRef) || citations.find((c) => c.section_num === secNum);
+                  return `
+                    <div class="claim-card">
+                      <div class="claim-text">${escapeHtml(claim.text)}</div>
+                      ${claim.quote ? `<blockquote class="claim-quote">“${escapeHtml(claim.quote)}”</blockquote>` : ""}
+                      ${
+                        slug && secNum
+                          ? `<div class="citation-pills-row">
+                               ${renderCitationPill(slug, secNum, matched?.heading || "", matched?.act_title || "")}
+                             </div>`
+                          : ""
+                      }
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>`
+          : "";
+
+        const markdownHtml = !claims.length && res.answer_markdown
+          ? `<div class="markdown-body">${renderMarkdown(res.answer_markdown)}</div>`
+          : "";
+
+        const allPillsHtml =
+          !claims.length && citations.length
+            ? `<div class="citation-pills-row">
+                 ${citations.map((c) => renderCitationPill(c.act_slug, c.section_num, c.heading, c.act_title)).join("")}
+               </div>`
+            : "";
+
+        return `
+          <div class="assistant-card">
+            <div class="status-row">
+              ${statusBadgeHtml(res.status)}
+              <span class="brand-sub">${citations.length} citation${citations.length === 1 ? "" : "s"}</span>
+            </div>
+            ${
+              isPartial
+                ? `<div class="partial-banner">
+                     <span><strong>Partial Coverage:</strong> Some aspects of this query were not fully supported verbatim by the indexed bare Acts.</span>
+                   </div>`
+                : ""
+            }
+            ${claimsHtml}
+            ${markdownHtml}
+            ${allPillsHtml}
+            <div class="meta-footer">
+              <span>status: ${escapeHtml(res.status)}</span>
+              <span>latency: ${escapeHtml(res.latency_ms ?? 0)} ms</span>
+              <span>model: ${escapeHtml(res.model_used || "—")}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSavedMessageCard(msg, citations) {
+        return `
+          <div class="assistant-card">
+            <div class="status-row">
+              ${statusBadgeHtml(msg.status)}
+              <span class="brand-sub">${escapeHtml(formatDate(msg.created_at))}</span>
+            </div>
+            <div class="markdown-body">${renderMarkdown(msg.answer_markdown)}</div>
+            ${
+              citations.length
+                ? `<div class="citation-pills-row">
+                     ${citations.map((c) => renderCitationPill(c.act_slug, c.section_num, c.heading, c.act_title)).join("")}
+                   </div>`
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      function bindCitationClicks(root) {
+        root.querySelectorAll("[data-cite-slug]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            inspectSection(btn.getAttribute("data-cite-slug"), btn.getAttribute("data-cite-sec"));
+          });
+        });
+      }
+
+      function renderPinnedSections(pins) {
+        $("pinCountBadge").textContent = String(pins.length);
+        const list = $("pinnedList");
+        if (!pins.length) {
+          list.innerHTML = `<div class="form-hint">No sections pinned to this matter yet.</div>`;
+          return;
+        }
+        list.innerHTML = pins
+          .map(
+            (pin) => `
+            <div class="pin-item">
+              <button
+                type="button"
+                class="pin-inspect-btn"
+                data-pin-slug="${escapeHtml(pin.act_slug)}"
+                data-pin-sec="${escapeHtml(pin.section_num)}"
+              >
+                <div class="pin-sec">S.${escapeHtml(pin.section_num)} — ${escapeHtml(pin.heading || "")}</div>
+                <div class="pin-act">${escapeHtml(pin.act_title || pin.act_slug)}</div>
+              </button>
+              <button type="button" class="unpin-btn" data-unpin-id="${pin.id}" title="Unpin section">Unpin</button>
+            </div>
+          `
+          )
+          .join("");
+
+        list.querySelectorAll("[data-pin-slug]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            inspectSection(btn.getAttribute("data-pin-slug"), btn.getAttribute("data-pin-sec"));
+          });
+        });
+
+        list.querySelectorAll("[data-unpin-id]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const pinId = btn.getAttribute("data-unpin-id");
+            try {
+              await apiFetch(`/api/pins/${pinId}`, { method: "DELETE" });
+              await selectThread(state.activeThreadId);
+              showToast("Section unpinned");
+            } catch (err) {
+              showToast(err.message, "error");
+            }
+          });
+        });
+      }
+
+      function updatePinButtonState() {
+        const show = state.activeThreadId !== null && state.activeSection !== null;
+        $("btnPinSection").classList.toggle("hidden", !show);
+      }
+
+      async function inspectSection(actSlug, sectionNum) {
+        const viewer = $("sectionViewer");
+        viewer.innerHTML = `<div class="section-viewer-empty"><span class="spinner"></span> Loading statutory provision...</div>`;
+
+        if (window.innerWidth <= 1024) {
+          $("rightInspector").classList.add("open");
+          $("drawerBackdrop").classList.add("open");
+        }
+
+        try {
+          const encodedSec = sectionNum.split("/").map(encodeURIComponent).join("/");
+          const sec = await apiFetch(`/api/sections/${encodeURIComponent(actSlug)}/${encodedSec}`);
+          state.activeSection = sec;
+          updatePinButtonState();
+          renderDocumentTree();
+
+          viewer.innerHTML = `
+            <div class="section-meta-box">
+              <div class="section-act-label">${escapeHtml(sec.act_title || sec.act_slug)}</div>
+              ${sec.chapter ? `<div class="section-chapter-label">${escapeHtml(sec.chapter)}</div>` : ""}
+              <div class="section-heading-main">Section ${escapeHtml(sec.section_num)}${sec.heading ? `: ${escapeHtml(sec.heading)}` : ""}</div>
+            </div>
+            <div class="section-body-box">${escapeHtml(sec.body_text)}</div>
+          `;
+        } catch (err) {
+          state.activeSection = null;
+          updatePinButtonState();
+          viewer.innerHTML = `<div class="alert-error">${escapeHtml(err.message)}</div>`;
+        }
+      }
+
+      $("btnPinSection").addEventListener("click", async () => {
+        if (state.activeThreadId === null || !state.activeSection) return;
+        try {
+          await apiFetch("/api/pins", {
+            method: "POST",
+            body: JSON.stringify({
+              thread_id: state.activeThreadId,
+              act_slug: state.activeSection.act_slug,
+              section_num: state.activeSection.section_num,
+              note: "",
+            }),
+          });
+          await selectThread(state.activeThreadId);
+          showToast(`Pinned Section ${state.activeSection.section_num}`);
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+
+      $("btnExportNote").addEventListener("click", () => {
+        if (!state.activeThreadDetail) return;
+        const { thread, messages, pins } = state.activeThreadDetail;
+        const win = window.open("", "_blank", "width=900,height=750");
+        if (!win) {
+          showToast("Popup blocked. Allow popups to export printable note.", "error");
+          return;
+        }
+
+        const messagesHtml = (messages || [])
+          .map((m) => {
+            let cites = [];
+            try { cites = JSON.parse(m.citations_json || "[]"); } catch { cites = []; }
+            const citeText = cites.map((c) => `${c.act_title || c.act_slug} S.${c.section_num}`).join("; ");
+            return `
+              <div class="qa-block">
+                <div class="q">Q: ${escapeHtml(m.question)}</div>
+                <div class="meta">Status: ${escapeHtml(m.status)} · ${escapeHtml(formatDate(m.created_at))}</div>
+                <div class="a">${renderMarkdown(m.answer_markdown)}</div>
+                ${citeText ? `<div class="cites">Citations: ${escapeHtml(citeText)}</div>` : ""}
+              </div>
+            `;
+          })
+          .join("");
+
+        const pinsHtml = (pins || [])
+          .map(
+            (p) => `
+            <div class="pin-block">
+              <h3>${escapeHtml(p.act_title || p.act_slug)} — Section ${escapeHtml(p.section_num)}${p.heading ? `: ${escapeHtml(p.heading)}` : ""}</h3>
+              <pre>${escapeHtml(p.body_text || "")}</pre>
+            </div>
+          `
+          )
+          .join("");
+
+        win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(thread.matter_title)} — Research Note</title>
+  <style>
+    body { font-family: Georgia, serif; color: #111827; margin: 36px 48px; line-height: 1.55; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .sub { font-family: sans-serif; font-size: 12px; color: #4b5563; margin-bottom: 24px; border-bottom: 2px solid #111827; padding-bottom: 10px; }
+    h2 { font-family: sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: #374151; margin: 28px 0 12px; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; }
+    .qa-block { margin-bottom: 18px; page-break-inside: avoid; }
+    .q { font-weight: bold; font-size: 15px; margin-bottom: 3px; }
+    .meta { font-family: sans-serif; font-size: 11px; color: #6b7280; margin-bottom: 6px; }
+    .cites { font-family: sans-serif; font-size: 11.5px; color: #0369a1; margin-top: 6px; }
+    .pin-block { margin-bottom: 18px; page-break-inside: avoid; }
+    .pin-block h3 { font-size: 14px; margin: 0 0 6px; }
+    pre { white-space: pre-wrap; font-family: Georgia, serif; font-size: 13px; background: #f9fafb; padding: 10px 12px; border: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body>
+  <h1>${escapeHtml(thread.matter_title)}</h1>
+  <div class="sub">
+    Client Reference: ${escapeHtml(thread.client_ref || "N/A")} · Exported: ${escapeHtml(new Date().toLocaleString())}
+  </div>
+  <h2>Research Q&amp;A Log</h2>
+  ${messagesHtml || "<p>No saved Q&A messages.</p>"}
+  <h2>Pinned Statutory Provisions</h2>
+  ${pinsHtml || "<p>No pinned sections.</p>"}
+</body>
+</html>`);
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 250);
+      });
+
+      $("btnOpenUpload").addEventListener("click", () => {
+        $("uploadError").classList.add("hidden");
+        $("uploadForm").reset();
+        openModal("uploadModal");
+      });
+
+      $("uploadForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = $("uploadError");
+        errEl.classList.add("hidden");
+        const fileInput = $("uploadFileInput");
+        if (!fileInput.files.length) return;
+
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+        const title = $("uploadTitleInput").value.trim();
+        if (title) formData.append("title", title);
+
+        const btn = $("btnUploadSubmit");
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner"></span> Indexing...`;
+
+        try {
+          await apiFetch("/api/documents/upload", { method: "POST", body: formData });
+          closeModal("uploadModal");
+          state.sectionsCache.clear();
+          await Promise.all([loadDocuments(), loadHealth()]);
+          showToast("Bare Act indexed successfully");
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Upload & Index";
+        }
+      });
+
+      $("btnOpenSettings").addEventListener("click", async () => {
+        $("settingsError").classList.add("hidden");
+        openModal("settingsModal");
+        try {
+          const cfg = await apiFetch("/api/settings");
+          $("settingsBaseUrl").value = cfg.base_url || "";
+          $("settingsApiKey").value = "";
+          $("settingsModel").value = cfg.model || "";
+          $("settingsTemp").value = cfg.temperature ?? 0.0;
+          $("settingsKeyHint").textContent = cfg.has_api_key
+            ? `Current key: ${cfg.api_key_masked} (leave blank to keep unchanged)`
+            : "No API key configured yet.";
+        } catch (err) {
+          $("settingsError").textContent = err.message;
+          $("settingsError").classList.remove("hidden");
+        }
+      });
+
+      $("settingsForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = $("settingsError");
+        errEl.classList.add("hidden");
+        const btn = $("btnSaveSettings");
+        btn.disabled = true;
+
+        try {
+          await apiFetch("/api/settings", {
+            method: "POST",
+            body: JSON.stringify({
+              base_url: $("settingsBaseUrl").value.trim(),
+              api_key: $("settingsApiKey").value.trim(),
+              model: $("settingsModel").value.trim(),
+              temperature: parseFloat($("settingsTemp").value) || 0.0,
+            }),
+          });
+          closeModal("settingsModal");
+          showToast("LLM settings saved");
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      async function loadAnalytics() {
+        const kpis = $("analyticsKpis");
+        const tbody = $("analyticsTableBody");
+        kpis.innerHTML = `<div class="form-hint">Loading metrics...</div>`;
+        tbody.innerHTML = "";
+
+        try {
+          const data = await apiFetch("/api/analytics");
+          const s = data.summary || {};
+          kpis.innerHTML = `
+            <div class="kpi-card"><div class="kpi-label">Total Queries</div><div class="kpi-value">${escapeHtml(s.total_queries ?? 0)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Answered</div><div class="kpi-value" style="color:var(--emerald)">${escapeHtml(s.answered_count ?? 0)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Not Found</div><div class="kpi-value" style="color:var(--amber)">${escapeHtml(s.not_found_count ?? 0)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Errors</div><div class="kpi-value" style="color:var(--rose)">${escapeHtml(s.error_count ?? 0)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Avg Latency</div><div class="kpi-value">${escapeHtml(s.avg_latency_ms ?? 0)} ms</div></div>
+          `;
+
+          const rows = data.recent_queries || [];
+          if (!rows.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No queries logged yet.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = rows
+            .map(
+              (r) => `
+              <tr>
+                <td class="mono">${escapeHtml(r.id)}</td>
+                <td>${escapeHtml(r.question)}</td>
+                <td>${statusBadgeHtml(r.status)}</td>
+                <td class="mono">${escapeHtml(r.cited_count ?? 0)}</td>
+                <td class="mono">${escapeHtml(r.latency_ms ?? 0)} ms</td>
+                <td class="mono">${escapeHtml(r.model_used || "—")}</td>
+                <td class="mono">${escapeHtml(formatDate(r.created_at))}</td>
+              </tr>
+            `
+            )
+            .join("");
+        } catch (err) {
+          kpis.innerHTML = `<div class="alert-error">${escapeHtml(err.message)}</div>`;
+        }
+      }
+
+      $("btnOpenAnalytics").addEventListener("click", () => {
+        openModal("analyticsModal");
+        loadAnalytics();
+      });
+      $("btnRefreshAnalytics").addEventListener("click", loadAnalytics);
+
+      $("btnOpenEval").addEventListener("click", async () => {
+        $("evalError").classList.add("hidden");
+        openModal("evalModal");
+        try {
+          const latest = await apiFetch("/api/evaluation/latest");
+          renderEvaluationReport(latest);
+        } catch (err) {
+          $("evalError").textContent = err.message;
+          $("evalError").classList.remove("hidden");
+        }
+      });
+
+      async function runEvalSuite(limit = null) {
+        const errEl = $("evalError");
+        errEl.classList.add("hidden");
+        const quickBtn = $("btnEvalQuick");
+        const fullBtn = $("btnEvalFull");
+        quickBtn.disabled = true;
+        fullBtn.disabled = true;
+        $("evalStatusText").innerHTML = `<span class="spinner"></span> Running ${limit ? `${limit}-question` : "full 40-question"} benchmark...`;
+
+        try {
+          const url = limit ? `/api/evaluation/run?limit=${limit}` : "/api/evaluation/run";
+          const report = await apiFetch(url, { method: "POST" });
+          renderEvaluationReport(report);
+          showToast("Evaluation benchmark completed");
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove("hidden");
+          $("evalStatusText").textContent = "Benchmark run failed.";
+        } finally {
+          quickBtn.disabled = false;
+          fullBtn.disabled = false;
+        }
+      }
+
+      $("btnEvalQuick").addEventListener("click", () => runEvalSuite(10));
+      $("btnEvalFull").addEventListener("click", () => runEvalSuite(null));
+
+      function renderEvaluationReport(report) {
+        const kpis = $("evalKpis");
+        const tbody = $("evalTableBody");
+        const summary = report?.summary;
+
+        if (!summary) {
+          $("evalStatusText").textContent = "No previous evaluation report found. Run a suite to generate metrics.";
+          kpis.innerHTML = "";
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">No evaluation results yet.</td></tr>`;
+          return;
+        }
+
+        $("evalStatusText").textContent = "Showing latest benchmark report.";
+        kpis.innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Overall Pass Rate</div><div class="kpi-value" style="color:var(--emerald)">${formatPercent(summary.overall_pass_rate)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Citation Hit Rate</div><div class="kpi-value" style="color:var(--sky)">${formatPercent(summary.citation_hit_rate)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Avg Citation Precision</div><div class="kpi-value">${formatPercent(summary.avg_citation_precision)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Refusal Accuracy</div><div class="kpi-value" style="color:var(--amber)">${formatPercent(summary.refusal_accuracy)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Avg Latency</div><div class="kpi-value">${escapeHtml(Math.round(summary.avg_latency_ms ?? 0))} ms</div></div>
+        `;
+
+        const results = report.results || [];
+        if (!results.length) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">No question-level results available.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = results
+          .map((r) => {
+            const expected = Array.isArray(r.expected_sections) ? r.expected_sections.join(", ") : (r.expected_sections || "—");
+            const cited = Array.isArray(r.cited_sections) ? r.cited_sections.join(", ") : (r.cited_sections || "—");
+            const passBadge = r.passed
+              ? `<span class="badge badge-emerald">PASS</span>`
+              : `<span class="badge badge-rose">FAIL</span>`;
+            return `
+              <tr>
+                <td class="mono">${escapeHtml(r.id)}</td>
+                <td>${escapeHtml(r.category || "—")}</td>
+                <td>${escapeHtml(r.question)}</td>
+                <td class="mono">${escapeHtml(expected)}</td>
+                <td class="mono">${escapeHtml(cited)}</td>
+                <td>${statusBadgeHtml(r.status)}</td>
+                <td>${passBadge}</td>
+                <td class="mono">${escapeHtml(r.latency_ms ?? 0)} ms</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      checkSession();
+    })();
+  </script>
+</body>
+</html>
