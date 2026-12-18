@@ -6,10 +6,10 @@ from app.embeddings.encoder import EmbeddingService
 from app.storage.qdrant_store import QdrantStore
 from app.storage.sqlite_db import search_sections_fts
 
-MIN_DENSE_SCORE_FLOOR = 0.72
+MIN_DENSE_SCORE_FLOOR = 0.68
 MAX_DROP_FROM_TOP = 0.065
 HYBRID_FLOOR_MARGIN = 0.02  # slack for sections that FTS also matched
-FTS_ONLY_MAX_RANK = 2       # FTS-only sections must rank this high to be kept
+FTS_ONLY_MAX_RANK = 3  # FTS-only sections must rank this high to be kept
 CANDIDATE_LIMIT = 12
 FTS_FILTER_POOL = 200       # over-fetch before filtering by act
 RRF_K = 60.0
