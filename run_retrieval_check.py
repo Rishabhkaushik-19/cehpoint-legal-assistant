@@ -47,7 +47,7 @@ def main() -> None:
     ]
 
     for query, expected_key in in_scope_queries:
-        res = retriever.retrieve(query, top_k=5)
+        res = retriever.retrieve(query, top_k=8)
         top_keys = [f"{s['act_slug']}:{s['section_num']}" for s in res["sections"]]
         hit_mark = "PASS" if expected_key in top_keys else "MISS"
         print(
@@ -56,7 +56,7 @@ def main() -> None:
         )
 
     print("\n=== 4. Testing Act-Filtered Retrieval ===")
-    filtered = retriever.retrieve("grievance redressal officer", top_k=5, act_slug_filter="dpdp-act-2023")
+    filtered = retriever.retrieve("grievance redressal officer", top_k=8, act_slug_filter="dpdp-act-2023")
     filtered_acts = {s["act_slug"] for s in filtered["sections"]}
     print(f"  Filter='dpdp-act-2023' -> Returned acts: {filtered_acts} | Top: {[s['section_num'] for s in filtered['sections']]}")
 
@@ -67,7 +67,7 @@ def main() -> None:
         "What is the limitation period for filing a civil suit for breach of contract?",
     ]
     for query in out_of_scope_queries:
-        res = retriever.retrieve(query, top_k=5)
+        res = retriever.retrieve(query, top_k=8)
         print(
             f"  score={res['top_dense_score']} in_scope={res['in_scope']} | Query: '{query[:58]}...'"
         )

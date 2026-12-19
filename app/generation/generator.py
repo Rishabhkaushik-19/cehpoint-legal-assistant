@@ -32,6 +32,7 @@ GROUNDING RULES
 8. A section on a similar topic is not an answer. If CONTEXT does not explicitly answer the question, return "not_found".
 9. If you are unsure, return "not_found". A refusal is better than an unsupported answer.
 
+
 OUTPUT
 Return only valid JSON, with no markdown fences or extra text.
 

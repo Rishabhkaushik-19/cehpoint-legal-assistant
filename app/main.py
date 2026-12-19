@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.embeddings.encoder import EmbeddingService
+from app.embeddings.reranker import LegalReranker
 from app.generation.generator import LegalRAGGenerator
 from app.generation.llm import LLMConfig, OpenAICompatibleLLM, load_llm_config, save_llm_config
 from app.ingestion.pipeline import ingest_file, preload_corpus_if_empty
@@ -24,6 +25,7 @@ from app.schemas.rag import ChatRequest, ChatResponse
 from app.storage.qdrant_store import QdrantStore
 from app.storage.sqlite_db import get_connection, init_db, search_sections_fts
 from app.evaluation.runner import load_benchmark_dataset, load_latest_report, run_evaluation
+from app.retrieval.rewriter import StatutoryQueryRewriter
 
 load_dotenv()
 
@@ -73,13 +75,30 @@ async def lifespan(app: FastAPI):
     init_db()
     conn = get_connection()
     embedder = EmbeddingService()
+    reranker = LegalReranker()
     qdrant = QdrantStore(vector_size=embedder.dimension)
 
     preload_summary = preload_corpus_if_empty(CORPUS_DIR, conn, embedder, qdrant)
     if preload_summary:
         print(f"[Startup] Preloaded {len(preload_summary)} corpus documents.")
 
-    retriever = HybridLegalRetriever(conn, embedder, qdrant)
+    from openai import OpenAI
+
+    llm_cfg = load_llm_config()
+    rewrite_client = (
+        OpenAI(base_url=llm_cfg.base_url, api_key=llm_cfg.api_key)
+        if llm_cfg.api_key
+        else None
+    )
+    rewriter = (
+        StatutoryQueryRewriter(client=rewrite_client, model="openai/gpt-oss-20b")
+        if rewrite_client
+        else None
+    )
+
+    retriever = HybridLegalRetriever(
+        conn, embedder, qdrant, reranker=reranker, rewriter=rewriter
+    )
     llm = OpenAICompatibleLLM()
     generator = LegalRAGGenerator(conn, retriever, llm)
 
