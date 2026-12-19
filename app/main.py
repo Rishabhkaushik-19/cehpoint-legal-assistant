@@ -334,7 +334,8 @@ async def upload_document(
         tmp_path = Path(tmp.name)
 
     try:
-        target_path = tmp_path.parent / (file.filename or tmp_path.name)
+        safe_name = Path(file.filename or tmp_path.name).name
+        target_path = tmp_path.parent / safe_name
         tmp_path.rename(target_path)
         summary = ingest_file(
             target_path,
@@ -449,6 +450,7 @@ def get_settings() -> dict[str, Any]:
         "base_url": cfg.base_url,
         "api_key_masked": masked_key,
         "has_api_key": bool(cfg.api_key),
+        "api_key_managed_by_env": bool(os.getenv("LLM_API_KEY")),
         "model": cfg.model,
         "temperature": cfg.temperature,
     }
@@ -457,10 +459,10 @@ def get_settings() -> dict[str, Any]:
 @app.post("/api/settings")
 def update_settings(payload: LLMConfig) -> dict[str, str]:
     current = load_llm_config()
-    if not payload.api_key or payload.api_key.endswith("***") or "..." in payload.api_key:
+    if os.getenv("LLM_API_KEY") or not payload.api_key or payload.api_key.endswith("***") or "..." in payload.api_key:
         payload.api_key = current.api_key
     save_llm_config(payload)
-    return {"status": "saved"}
+    return {"status": "saved", "api_key_note": "API key is managed via .env" if os.getenv("LLM_API_KEY") else "Session updated"}
 
 
 @app.get("/api/analytics")

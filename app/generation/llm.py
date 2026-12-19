@@ -13,9 +13,9 @@ SETTINGS_PATH = Path("data/settings.json")
 
 
 class LLMConfig(BaseModel):
-    base_url: str = Field(default_factory=lambda: os.getenv("LLM_BASE_URL", "http://localhost:11434/v1"))
+    base_url: str = Field(default_factory=lambda: os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1"))
     api_key: str = Field(default_factory=lambda: os.getenv("LLM_API_KEY") or os.getenv("GROQ_API_KEY", ""))
-    model: str = Field(default_factory=lambda: os.getenv("LLM_MODEL", "qwen3:4b"))
+    model: str = Field(default_factory=lambda: os.getenv("LLM_MODEL", "openai/gpt-oss-120b"))
     reasoning_effort: str = Field(default_factory=lambda: os.getenv("LLM_REASONING", "low"))
     temperature: float = 0.0
     timeout_sec: int = 300

@@ -1677,12 +1677,24 @@
         try {
           const cfg = await apiFetch("/api/settings");
           $("settingsBaseUrl").value = cfg.base_url || "";
-          $("settingsApiKey").value = "";
           $("settingsModel").value = cfg.model || "";
           $("settingsTemp").value = cfg.temperature ?? 0.0;
-          $("settingsKeyHint").textContent = cfg.has_api_key
-            ? `Current key: ${cfg.api_key_masked} (leave blank to keep unchanged)`
-            : "No API key configured yet.";
+
+          const apiKeyInput = $("settingsApiKey");
+          const apiKeyHint = $("settingsKeyHint");
+          if (cfg.api_key_managed_by_env) {
+            apiKeyInput.value = cfg.api_key_masked || "";
+            apiKeyInput.disabled = true;
+            apiKeyInput.placeholder = "Managed via .env";
+            apiKeyHint.textContent = "Managed via .env (not stored in app data).";
+          } else {
+            apiKeyInput.disabled = false;
+            apiKeyInput.value = "";
+            apiKeyInput.placeholder = cfg.has_api_key ? cfg.api_key_masked : "Enter new API key or leave blank to keep existing";
+            apiKeyHint.textContent = cfg.has_api_key
+              ? `Current key: ${cfg.api_key_masked} (leave blank to keep unchanged)`
+              : "No API key configured yet.";
+          }
         } catch (err) {
           $("settingsError").textContent = err.message;
           $("settingsError").classList.remove("hidden");

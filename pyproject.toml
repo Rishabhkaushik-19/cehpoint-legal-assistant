@@ -6,7 +6,6 @@ dependencies = [
     "beautifulsoup4>=4.15.0",
     "dotenv>=0.9.9",
     "fastapi>=0.168.0",
-    "fastembed>=0.10.0",
     "openai>=3.68.0",
     "pydantic>=2.14.4",
     "pypdf>=7.3.1",
