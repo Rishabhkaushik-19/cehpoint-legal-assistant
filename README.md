@@ -23,6 +23,11 @@ Every quote is checked by code against the stored law before it is shown, so the
 - **Evaluation screen.** Run the built-in 40-question benchmark and see citation accuracy, refusal accuracy and latency.
 - **Admin tools.** Login, health check, query log with usage statistics, and an LLM settings dialog.
 
+## Prerequisites
+
+1. **VS Code** — Required to open the project, edit `.env`, and run terminal commands. Download it from <https://code.visualstudio.com/> if not already installed.
+2. **Docker (Docker Desktop)** — Required to build and run the app. Download and install [Docker Desktop](https://www.docker.com/products/docker-desktop/) if you do not have it yet, and make sure it is running before starting.
+
 ## Quick start (Docker)
 
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) running and a free [Groq API key](https://console.groq.com/).
@@ -77,6 +82,7 @@ All settings live in `.env`.
 | `LLM_API_KEY` | Your Groq API key (required) | none |
 | `LLM_BASE_URL` | Any OpenAI-compatible endpoint | `https://api.groq.com/openai/v1` |
 | `LLM_MODEL` | Answer model | `openai/gpt-oss-120b` |
+| `LLM_REWRITER_MODEL` | Rewriter model | `openai/gpt-oss-20b` |
 | `APP_USERNAME` / `APP_PASSWORD` | Web login | `admin` / `cehpoint123` |
 | `SESSION_SECRET` | Key used to sign the login cookie | built-in value |
 
