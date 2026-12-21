@@ -23,7 +23,7 @@ from app.ingestion.pipeline import ingest_file, preload_corpus_if_empty
 from app.retrieval.hybrid import HybridLegalRetriever
 from app.schemas.rag import ChatRequest, ChatResponse
 from app.storage.qdrant_store import QdrantStore
-from app.storage.sqlite_db import get_connection, init_db, search_sections_fts
+from app.storage.sqlite_db import delete_thread, get_connection, init_db, search_sections_fts
 from app.evaluation.runner import load_benchmark_dataset, load_latest_report, run_evaluation
 from app.retrieval.rewriter import StatutoryQueryRewriter
 
@@ -90,8 +90,15 @@ async def lifespan(app: FastAPI):
         if llm_cfg.api_key
         else None
     )
+
+    rewriter_model = (
+        os.getenv("LLM_REWRITER_MODEL")
+        or os.getenv("LLM_MODEL")
+        or "openai/gpt-oss-120b"
+    ).strip()
+
     rewriter = (
-        StatutoryQueryRewriter(client=rewrite_client, model="openai/gpt-oss-20b")
+        StatutoryQueryRewriter(client=rewrite_client, model=rewriter_model)
         if rewrite_client
         else None
     )
@@ -415,6 +422,13 @@ def get_thread_detail(thread_id: int) -> dict[str, Any]:
         "messages": [dict(m) for m in messages],
         "pins": [dict(p) for p in pins],
     }
+
+
+@app.delete("/api/threads/{thread_id}")
+def delete_thread_endpoint(thread_id: int) -> dict[str, Any]:
+    if not delete_thread(app.state.conn, thread_id):
+        raise HTTPException(status_code=404, detail="Thread not found")
+    return {"status": "deleted", "thread_id": thread_id}
 
 
 @app.post("/api/pins")

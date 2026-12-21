@@ -129,3 +129,9 @@ def search_sections_fts(
         (fts_expr, limit),
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+def delete_thread(conn: sqlite3.Connection, thread_id: int) -> bool:
+    with conn:
+        cur = conn.execute("DELETE FROM threads WHERE id = ?", (thread_id,))
+    return cur.rowcount > 0

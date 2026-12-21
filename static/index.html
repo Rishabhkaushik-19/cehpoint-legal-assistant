@@ -124,12 +124,21 @@
     .matter-list { display: flex; flex-direction: column; gap: 4px; }
     .matter-item {
       width: 100%; text-align: left; padding: 9px 10px; border-radius: var(--radius-sm);
-      border: 1px solid transparent; background: transparent;
+      border: 1px solid transparent; background: transparent; cursor: pointer;
       transition: background 0.15s, border-color 0.15s; display: flex; flex-direction: column; gap: 2px;
     }
     .matter-item:hover { background: var(--bg-surface); }
     .matter-item.active { background: var(--sky-bg); border-color: var(--sky-border); }
+    .matter-item-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .matter-title { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .matter-delete-btn {
+      flex-shrink: 0; padding: 1px 5px; border-radius: 4px; font-size: 11px; line-height: 1.2;
+      color: var(--text-muted); border: 1px solid transparent; opacity: 0.65;
+      transition: color 0.15s, background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .matter-item:hover .matter-delete-btn,
+    .matter-delete-btn:focus-visible { opacity: 1; }
+    .matter-delete-btn:hover { opacity: 1; color: var(--rose); background: var(--rose-bg); border-color: var(--rose-border); }
     .matter-meta { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 
     .library-search-wrap { position: relative; margin-bottom: 10px; }
@@ -240,6 +249,9 @@
     .btn-primary { padding: 8px 15px; border-radius: var(--radius-sm); background: var(--accent-solid); color: #ffffff; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s, opacity 0.15s; flex-shrink: 0; }
     .btn-primary:hover:not(:disabled) { background: var(--accent-solid-hover); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-danger { padding: 8px 15px; border-radius: var(--radius-sm); background: var(--rose-bg); border: 1px solid var(--rose-border); color: #fda4af; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s, border-color 0.15s, opacity 0.15s; flex-shrink: 0; }
+    .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.24); border-color: rgba(244, 63, 94, 0.55); color: #fecdd3; }
+    .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .inspector { background: var(--bg-panel); border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; height: 100vh; min-width: 0; z-index: 20; }
     .inspector-header { height: 58px; padding: 0 16px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
@@ -266,6 +278,7 @@
 
     .overlay { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
     .modal-card { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 520px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; animation: modalIn 0.16s ease-out; }
+    .modal-card.compact { max-width: 420px; }
     .modal-card.wide { max-width: 920px; }
     @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -505,6 +518,24 @@
         <button type="submit" class="btn-primary" id="btnCreateMatterSubmit">Create Matter</button>
       </div>
     </form>
+  </div>
+
+  <!-- Delete Matter Confirmation Modal -->
+  <div class="overlay hidden" id="deleteMatterModal">
+    <div class="modal-card compact" role="dialog" aria-modal="true" aria-labelledby="deleteMatterTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="deleteMatterTitle">Delete matter?</h3>
+        <button type="button" class="modal-close" data-close-modal="deleteMatterModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-error hidden" id="deleteMatterError"></div>
+        <p id="deleteMatterMessage" style="margin: 0; color: var(--text-secondary); font-size: 13.5px; line-height: 1.55;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="deleteMatterModal">Cancel</button>
+        <button type="button" class="btn-danger" id="btnConfirmDeleteMatter">Delete</button>
+      </div>
+    </div>
   </div>
 
   <!-- Upload Bare Act Modal -->
@@ -883,13 +914,22 @@
         for (const t of state.threads) {
           const active = state.activeThreadId === t.id ? "active" : "";
           html += `
-            <button class="matter-item ${active}" data-thread-id="${t.id}" type="button">
-              <div class="matter-title">${escapeHtml(t.matter_title)}</div>
+            <div class="matter-item ${active}" data-thread-id="${t.id}" role="button" tabindex="0">
+              <div class="matter-item-head">
+                <div class="matter-title">${escapeHtml(t.matter_title)}</div>
+                <button
+                  type="button"
+                  class="matter-delete-btn"
+                  data-delete-thread-id="${t.id}"
+                  title="Delete matter"
+                  aria-label="Delete matter"
+                >✕</button>
+              </div>
               <div class="matter-meta">
                 <span>${escapeHtml(t.client_ref || "No Ref")}</span>
                 <span>${escapeHtml(formatDate(t.updated_at))}</span>
               </div>
-            </button>
+            </div>
           `;
         }
         container.innerHTML = html;
@@ -901,7 +941,62 @@
             closeDrawers();
           });
         });
+
+        container.querySelectorAll("[data-delete-thread-id]").forEach((btn) => {
+          btn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const threadId = Number(btn.getAttribute("data-delete-thread-id"));
+            openDeleteMatterModal(threadId);
+          });
+        });
       }
+
+      let pendingDeleteThreadId = null;
+
+      function openDeleteMatterModal(threadId) {
+        pendingDeleteThreadId = threadId;
+        const thread = state.threads.find((t) => t.id === threadId);
+        const label = thread ? `"${thread.matter_title}"` : "this matter";
+        $("deleteMatterError").classList.add("hidden");
+        $("deleteMatterMessage").textContent =
+          `This will permanently delete ${label} and remove its saved messages and pinned sections.`;
+        openModal("deleteMatterModal");
+      }
+
+      $("btnConfirmDeleteMatter").addEventListener("click", async () => {
+        if (pendingDeleteThreadId === null) return;
+        const threadId = pendingDeleteThreadId;
+        const errEl = $("deleteMatterError");
+        const btn = $("btnConfirmDeleteMatter");
+        errEl.classList.add("hidden");
+        btn.disabled = true;
+
+        try {
+          await apiFetch(`/api/threads/${threadId}`, { method: "DELETE" });
+          closeModal("deleteMatterModal");
+          pendingDeleteThreadId = null;
+
+          if (state.activeThreadId === threadId) {
+            state.activeThreadId = null;
+            state.activeThreadDetail = null;
+            $("activeMatterTitle").textContent = "General Statutory Research";
+            $("activeClientRef").classList.add("hidden");
+            $("btnExportNote").classList.add("hidden");
+            $("pinnedPanel").classList.add("hidden");
+            $("pinnedList").innerHTML = "";
+            $("pinCountBadge").textContent = "0";
+            updatePinButtonState();
+            renderChatHistory([]);
+          }
+          await loadThreads();
+          showToast("Research matter deleted");
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
       async function selectThread(threadId) {
         state.activeThreadId = threadId;

@@ -23,7 +23,7 @@ NOISE_LINE_PATTERNS = [
     re.compile(r"^\s*THE INFORMATION TECHNOLOGY ACT,\s*2000\s*$", re.I),
     re.compile(r"^\s*THE DIGITAL PERSONAL DATA PROTECTION ACT,\s*2023\s*$", re.I),
     re.compile(r"^\s*\d*\s*THE GAZETTE OF INDIA\s*:?\s*EXTRAORDINARY.*$", re.I),
-    re.compile(r"^\s*(?:SEC\.\s*1\]|\[PART\s+II[—–-]SEC\.\s*1\]).*$", re.I),
+    re.compile(r"^\s*(?:SEC\.\s*1\]|\[?\s*PART\s+[IVX]+\s*[—–-]\s*(?:SEC|Section)\.?\s*\d+\s*\]?).*$", re.I),
     re.compile(r"^\s*ARRANGEMENT OF SECTIONS\s*$", re.I),
     re.compile(r"^\s*SECTIONS\s*$", re.I),
     re.compile(
@@ -40,7 +40,7 @@ SECTION_START_RE = re.compile(
     r"^\s*(?:\d+\[)?(\d+[A-Z]?)\.\s+(?:\(\d+\)\s*)?(.+)$"
 )
 
-CERTIN_CLAUSE_RE = re.compile(r"^\s*\(([ivx]+)\)\s+(.+)", re.I)
+CERTIN_CLAUSE_RE = re.compile(r"^\s*\(([ivx]+)\)\s*+(.+)", re.I)
 ANNEXURE_RE = re.compile(r"^\s*(ANNEXURE\s*[—–-]?\s*[IVX\d]+)\s*$", re.I)
 
 
@@ -87,8 +87,8 @@ def _skip_front_toc(text: str) -> str:
 def _extract_clean_heading(raw_rest: str) -> str:
     head = re.split(r"\.[—–-]|\.\s+[—–-]", raw_rest, maxsplit=1)[0]
     head = re.sub(r"\s+", " ", head).strip().rstrip(".,;:")
-    if len(head) > 100:
-        head = head[:100].rstrip() + "..."
+    if len(head) > 200:
+        head = head[:200].rstrip() + "..."
     return head
 
 
